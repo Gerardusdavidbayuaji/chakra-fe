@@ -8,13 +8,17 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        sm: "6px",
+        md: "10px",
+        lg: "12px",
+        xl: "16px",
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(16,32,64,0.04), 0 4px 12px rgba(16,32,64,0.04)",
+        popover: "0 12px 28px rgba(16,32,64,0.12)",
       },
       fontFamily: {
-        inter: "Inter, sans-serif",
-        poppins: "Poppins, sans-serif",
+        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
       },
       colors: {
         background: "hsl(var(--background))",
@@ -29,6 +33,8 @@ export default {
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover))",
+          50: "hsl(var(--primary-50))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -38,6 +44,9 @@ export default {
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
+        },
+        subtle: {
+          foreground: "hsl(var(--subtle-foreground))",
         },
         accent: {
           DEFAULT: "hsl(var(--accent))",
@@ -50,15 +59,16 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        chart: {
-          1: "hsl(var(--chart-1))",
-          2: "hsl(var(--chart-2))",
-          3: "hsl(var(--chart-3))",
-          4: "hsl(var(--chart-4))",
-          5: "hsl(var(--chart-5))",
-        },
+        // Warna status pastel: bg-<nama> text-<nama>-foreground (lolos AA)
+        success: { DEFAULT: "#E6F5EC", foreground: "#12693A" },
+        info: { DEFAULT: "#E8F0FE", foreground: "#1C4DB8" },
+        warning: { DEFAULT: "#FDF1D8", foreground: "#7F4D00" },
+        danger: { DEFAULT: "#FDECEB", foreground: "#B42318" },
+        neutral: { DEFAULT: "#EEF1F5", foreground: "#475467" },
+        violet: { DEFAULT: "#F0ECFD", foreground: "#5434B8" },
       },
     },
   },
   plugins: [tailwindcssAnimate, aspectRatio],
 };
+
