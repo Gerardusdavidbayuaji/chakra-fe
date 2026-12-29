@@ -8,18 +8,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { PremiRow } from "@/pages/admin/helpers";
+import type { PremiumRow } from "@/pages/admin/helpers";
 
-export type PremiMenuAction = "detail" | "edit" | "toggle-reminder" | "mark-paid" | "cancel";
+export type PremiumMenuAction = "detail" | "edit" | "toggle-reminder" | "mark-paid" | "cancel";
 
-type propsPremiRowMenu = {
-  row: PremiRow;
-  onAction: (action: PremiMenuAction, row: PremiRow) => void;
+type propsPremiumRowMenu = {
+  row: PremiumRow;
+  onAction: (action: PremiumMenuAction, row: PremiumRow) => void;
 };
 
 const itemClass = "min-h-10 gap-2.5 rounded-[8px] px-2.5 text-[13px] font-medium";
 
-const PremiRowMenu = (props: propsPremiRowMenu) => {
+const PremiumRowMenu = (props: propsPremiumRowMenu) => {
   const { row, onAction } = props;
   const closed = row.status === "cancelled" || row.status === "completed";
   const paused = row.reminder === "rem_off";
@@ -78,4 +78,4 @@ const PremiRowMenu = (props: propsPremiRowMenu) => {
   );
 };
 
-export default PremiRowMenu;
+export default PremiumRowMenu;

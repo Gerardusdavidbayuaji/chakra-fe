@@ -21,16 +21,16 @@ export type NavItem = {
 
 export const NAV_ITEMS: Record<NavVariant, NavItem[]> = {
   customer: [
-    { id: "beranda", label: "Beranda", to: "/", icon: House },
-    { id: "premi", label: "Premi saya", to: "/premi", icon: ShieldCheck },
+    { id: "home", label: "Beranda", to: "/", icon: House },
+    { id: "premiums", label: "Premi saya", to: "/premiums", icon: ShieldCheck },
     { id: "telegram", label: "Telegram", to: "/telegram", icon: Send },
   ],
   admin: [
-    { id: "ringkasan", label: "Ringkasan", to: "/admin", icon: LayoutDashboard },
-    { id: "premi", label: "Daftar premi", to: "/admin/premi", icon: List },
-    { id: "buat", label: "Buat premi", to: "/admin/premi/baru", icon: CirclePlus },
-    { id: "teralokasi", label: "Belum teralokasi", to: "/admin/belum-teralokasi", icon: Inbox },
-    { id: "pengguna", label: "Pengguna", to: "/admin/pengguna", icon: Users },
+    { id: "overview", label: "Ringkasan", to: "/admin", icon: LayoutDashboard },
+    { id: "premiums", label: "Daftar premi", to: "/admin/premiums", icon: List },
+    { id: "create", label: "Buat premi", to: "/admin/premiums/new", icon: CirclePlus },
+    { id: "unallocated", label: "Belum teralokasi", to: "/admin/unallocated-payments", icon: Inbox },
+    { id: "users", label: "Pengguna", to: "/admin/users", icon: Users },
   ],
 };
 

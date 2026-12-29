@@ -39,7 +39,7 @@ export const TODO_ITEMS: TodoItem[] = [
     title: "Hendra Gunawan · Rp 2.000.000 tanpa cicilan yang cocok",
     meta: "Masuk 3 Des 2026, 3 hari di antrean",
     action: "Tinjau",
-    to: "/admin/belum-teralokasi",
+    to: "/admin/unallocated-payments",
   },
   {
     icon: CircleAlert,
@@ -47,7 +47,7 @@ export const TODO_ITEMS: TodoItem[] = [
     title: "Ahmad Fauzi · cicilan ke-6 terlambat 9 hari",
     meta: "Masa tenggang berakhir 4 Des 2026 · Rp 1.200.000",
     action: "Lihat premi",
-    to: "/admin/premi/CHK-2026-00431",
+    to: "/admin/premiums/CHK-2026-00431",
   },
   {
     icon: CircleAlert,
@@ -55,7 +55,7 @@ export const TODO_ITEMS: TodoItem[] = [
     title: "Budi Santoso membayar Rp 875.000, tagihan Rp 925.000",
     meta: "Masuk 5 Des 2026, 14.22",
     action: "Tinjau",
-    to: "/admin/belum-teralokasi",
+    to: "/admin/unallocated-payments",
   },
   {
     icon: Bell,
@@ -63,7 +63,7 @@ export const TODO_ITEMS: TodoItem[] = [
     title: "2 pengingat Telegram gagal terkirim pagi ini",
     meta: "Bot diblokir oleh pengguna · Yusuf Hidayat, Lina Marlina",
     action: "Lihat",
-    to: "/admin/pengguna",
+    to: "/admin/users",
   },
   {
     icon: Pause,
@@ -71,7 +71,7 @@ export const TODO_ITEMS: TodoItem[] = [
     title: "Pengingat dijeda pada 2 premi aktif",
     meta: "Agus Wijaya (sejak 20 Nov), Fitri Handayani (sejak 1 Des)",
     action: "Lihat",
-    to: "/admin/premi",
+    to: "/admin/premiums",
   },
 ];
 

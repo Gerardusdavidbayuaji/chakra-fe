@@ -32,7 +32,7 @@ const pickPrimary = (premiums: IPremium[]) =>
     .filter((p) => p.status === "Active" && p.nextDueDate)
     .sort((a, b) => a.nextDueDate!.localeCompare(b.nextDueDate!))[0];
 
-const BerandaSkeleton = () => (
+const CustomerHomeSkeleton = () => (
   <div aria-busy="true" className="flex flex-col gap-6">
     <div className="flex flex-wrap gap-6">
       <Skeleton className="h-[340px] min-w-0 flex-[1.75_1_560px] rounded-xl" />
@@ -42,7 +42,7 @@ const BerandaSkeleton = () => (
   </div>
 );
 
-const Beranda = () => {
+const CustomerHomePage = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [bannerHidden, setBannerHidden] = useState(false);
@@ -59,7 +59,7 @@ const Beranda = () => {
   if (premiumsQuery.isError || installmentsQuery.isError) {
     const error = premiumsQuery.error ?? installmentsQuery.error;
     return (
-      <CustomerLayout active="beranda" title="Beranda">
+      <CustomerLayout active="home" title="Beranda">
         <Card>
           <ErrorState
             title="Gagal memuat tagihan"
@@ -76,22 +76,22 @@ const Beranda = () => {
 
   if (premiumsQuery.isPending || (premium && installmentsQuery.isPending)) {
     return (
-      <CustomerLayout active="beranda" title="Beranda">
-        <BerandaSkeleton />
+      <CustomerLayout active="home" title="Beranda">
+        <CustomerHomeSkeleton />
       </CustomerLayout>
     );
   }
 
   if (!premium) {
     return (
-      <CustomerLayout active="beranda" title="Beranda">
+      <CustomerLayout active="home" title="Beranda">
         <Card>
           <EmptyState
             title="Tidak ada tagihan aktif"
             description="Semua premi Anda sudah lunas, atau belum ada premi yang didaftarkan admin."
             action={
               <Button asChild variant="secondary">
-                <Link to="/premi">Lihat premi saya</Link>
+                <Link to="/premiums">Lihat premi saya</Link>
               </Button>
             }
           />
@@ -148,7 +148,7 @@ const Beranda = () => {
   const openPayment = () => next && setPayTarget(buildPaymentTarget(premium, next, schedule));
 
   return (
-    <CustomerLayout active="beranda" title="Beranda" telegramLinked={telegramLinked}>
+    <CustomerLayout active="home" title="Beranda" telegramLinked={telegramLinked}>
       <div className="flex flex-wrap items-stretch gap-6">
         {next && (
           <NextBillCard
@@ -205,4 +205,4 @@ const Beranda = () => {
   );
 };
 
-export default Beranda;
+export default CustomerHomePage;

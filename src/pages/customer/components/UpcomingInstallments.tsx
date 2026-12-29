@@ -81,7 +81,7 @@ const UpcomingInstallments = (props: propsUpcomingInstallments) => {
 
       {moreLabel && (
         <Link
-          to={`/premi/${premiumId}`}
+          to={`/premiums/${premiumId}`}
           className="ml-[42px] mt-3.5 inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold text-primary hover:text-primary-hover"
         >
           {moreLabel}

@@ -1,23 +1,23 @@
 import type { RouteObject } from "react-router-dom";
 
-import BelumTeralokasi from "@/pages/admin/BelumTeralokasi";
-import BuatPremi from "@/pages/admin/BuatPremi";
-import DaftarPremi from "@/pages/admin/DaftarPremi";
-import DetailPremi from "@/pages/admin/DetailPremi";
-import Pengguna from "@/pages/admin/Pengguna";
-import Ringkasan from "@/pages/admin/Ringkasan";
+import UnallocatedPaymentsPage from "@/pages/admin/UnallocatedPayments";
+import CreatePremiumPage from "@/pages/admin/CreatePremium";
+import PremiumListPage from "@/pages/admin/PremiumList";
+import AdminPremiumDetailPage from "@/pages/admin/PremiumDetail";
+import UsersPage from "@/pages/admin/Users";
+import AdminOverviewPage from "@/pages/admin/AdminOverview";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 
 export default [
   {
     element: <ProtectedRoute allowedRole="Admin" />,
     children: [
-      { path: "/admin", element: <Ringkasan /> },
-      { path: "/admin/premi", element: <DaftarPremi /> },
-      { path: "/admin/premi/baru", element: <BuatPremi /> },
-      { path: "/admin/premi/:id", element: <DetailPremi /> },
-      { path: "/admin/belum-teralokasi", element: <BelumTeralokasi /> },
-      { path: "/admin/pengguna", element: <Pengguna /> },
+      { path: "/admin", element: <AdminOverviewPage /> },
+      { path: "/admin/premiums", element: <PremiumListPage /> },
+      { path: "/admin/premiums/new", element: <CreatePremiumPage /> },
+      { path: "/admin/premiums/:id", element: <AdminPremiumDetailPage /> },
+      { path: "/admin/unallocated-payments", element: <UnallocatedPaymentsPage /> },
+      { path: "/admin/users", element: <UsersPage /> },
     ],
   },
 ] satisfies RouteObject[];

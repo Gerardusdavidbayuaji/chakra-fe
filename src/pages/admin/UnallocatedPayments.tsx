@@ -20,7 +20,7 @@ const PAGE_SIZE = 20;
 
 const notYet = () => toast.info(NOT_YET_CONNECTED.title, { description: NOT_YET_CONNECTED.description });
 
-const BelumTeralokasi = () => {
+const UnallocatedPaymentsPage = () => {
   const [tab, setTab] = useState("open");
   const [page, setPage] = useState(1);
   const [refundId, setRefundId] = useState<string>();
@@ -53,7 +53,7 @@ const BelumTeralokasi = () => {
       cell: (r) => (
         <span className="flex flex-col items-start gap-1.5">
           <span className="whitespace-nowrap font-semibold">{r.installment}</span>
-          <Pill kind={r.premiStatus} size="sm" />
+          <Pill kind={r.premiumStatusPill} size="sm" />
         </span>
       ),
     },
@@ -108,7 +108,7 @@ const BelumTeralokasi = () => {
   ];
 
   return (
-    <AdminLayout active="teralokasi" title="Pembayaran belum teralokasi">
+    <AdminLayout active="unallocated" title="Pembayaran belum teralokasi">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
           mode="tablist"
@@ -201,4 +201,4 @@ const BelumTeralokasi = () => {
   );
 };
 
-export default BelumTeralokasi;
+export default UnallocatedPaymentsPage;

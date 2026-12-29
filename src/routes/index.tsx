@@ -9,7 +9,7 @@ const featureRoutes = Object.values(modules).flatMap((m) => m.default);
 
 // Katalog komponen hanya untuk pengembangan; import dinamis ikut terbuang di build production
 const devRoutes: RouteObject[] = import.meta.env.DEV
-  ? [{ path: "/komponen", lazy: async () => ({ Component: (await import("@/pages/ComponentsPreview")).default }) }]
+  ? [{ path: "/components", lazy: async () => ({ Component: (await import("@/pages/ComponentsPreview")).default }) }]
   : [];
 
 const router = createBrowserRouter([...featureRoutes, ...devRoutes, { path: "*", element: <NotFound /> }]);

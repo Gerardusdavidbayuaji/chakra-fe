@@ -7,7 +7,7 @@ import { useAuth } from "@/utils/states";
 import { TOPBAR_ROLE } from "@/utils/apis/users";
 
 type propsCustomerLayout = {
-  active: "beranda" | "premi" | "telegram";
+  active: "home" | "premiums" | "telegram";
   title: string;
   crumb?: { label: string; to: string };
   telegramLinked?: boolean;

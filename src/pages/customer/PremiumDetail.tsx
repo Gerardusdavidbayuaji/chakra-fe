@@ -28,9 +28,9 @@ import type { ApiError } from "@/utils/config";
 
 const dueNote = (days: number) => (days >= 0 ? `${days} hari lagi` : `${-days} hari terlambat`);
 
-const crumb = { label: "Premi saya", to: "/premi" };
+const crumb = { label: "Premi saya", to: "/premiums" };
 
-const DetailPremi = () => {
+const CustomerPremiumDetailPage = () => {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const premiumQuery = usePremium(id);
@@ -43,14 +43,14 @@ const DetailPremi = () => {
   // 404 dari BE juga dipakai untuk premi milik nasabah lain
   if (queryError && (queryError.status === 404 || queryError.status === 400)) {
     return (
-      <CustomerLayout active="premi" title="Premi tidak ditemukan" crumb={crumb}>
+      <CustomerLayout active="premiums" title="Premi tidak ditemukan" crumb={crumb}>
         <Card>
           <EmptyState
             title="Premi tidak ditemukan"
             description="Premi ini tidak ada atau bukan milik akun Anda."
             action={
               <Button asChild variant="secondary">
-                <Link to="/premi">Kembali ke Premi saya</Link>
+                <Link to="/premiums">Kembali ke Premi saya</Link>
               </Button>
             }
           />
@@ -61,7 +61,7 @@ const DetailPremi = () => {
 
   if (queryError) {
     return (
-      <CustomerLayout active="premi" title="Detail premi" crumb={crumb}>
+      <CustomerLayout active="premiums" title="Detail premi" crumb={crumb}>
         <Card>
           <ErrorState
             title="Gagal memuat premi"
@@ -79,7 +79,7 @@ const DetailPremi = () => {
   const premium = premiumQuery.data;
   if (!premium) {
     return (
-      <CustomerLayout active="premi" title="Detail premi" crumb={crumb}>
+      <CustomerLayout active="premiums" title="Detail premi" crumb={crumb}>
         <Card className="flex flex-col gap-4 p-6" aria-busy="true">
           <Skeleton className="h-6 w-56" />
           <Skeleton className="h-4 w-full max-w-md" />
@@ -123,7 +123,7 @@ const DetailPremi = () => {
   ];
 
   return (
-    <CustomerLayout active="premi" title={premiumTitle(premium)} crumb={crumb}>
+    <CustomerLayout active="premiums" title={premiumTitle(premium)} crumb={crumb}>
       <PremiumSummary
         polisNo={premiumCode(premium)}
         status={premium.status}
@@ -199,4 +199,4 @@ const DetailPremi = () => {
   );
 };
 
-export default DetailPremi;
+export default CustomerPremiumDetailPage;

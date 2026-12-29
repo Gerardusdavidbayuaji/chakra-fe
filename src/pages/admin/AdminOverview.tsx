@@ -16,9 +16,9 @@ const TONE = {
 
 const maxWeek = Math.max(...WEEK_DUE.map((w) => w.n));
 
-const Ringkasan = () => {
+const AdminOverviewPage = () => {
   return (
-    <AdminLayout active="ringkasan" title="Ringkasan" className="gap-6">
+    <AdminLayout active="overview" title="Ringkasan" className="gap-6">
       <p className="text-[13px] text-muted-foreground">Minggu, 6 Desember 2026 · data per 16.30 WIB</p>
 
       <div className="flex flex-wrap items-stretch gap-6">
@@ -49,7 +49,7 @@ const Ringkasan = () => {
             </span>
             <div className="flex-1" />
             <Button asChild size="lg" className="min-h-12 self-start rounded-lg">
-              <Link to="/admin/belum-teralokasi">
+              <Link to="/admin/unallocated-payments">
                 Buka antrean
                 <ArrowRight aria-hidden />
               </Link>
@@ -77,7 +77,7 @@ const Ringkasan = () => {
 
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
           <Card className="flex-1 transition-colors hover:bg-muted/40">
-            <Link to="/admin/premi" className="flex h-full flex-col gap-2.5 p-[22px]">
+            <Link to="/admin/premiums" className="flex h-full flex-col gap-2.5 p-[22px]">
               <span className="flex items-center justify-between">
                 <span className="text-sm font-semibold">Cicilan terlambat</span>
                 <Pill kind="overdue" size="sm" />
@@ -94,7 +94,7 @@ const Ringkasan = () => {
             </Link>
           </Card>
           <Card className="flex-1 transition-colors hover:bg-muted/40">
-            <Link to="/admin/premi" className="flex h-full flex-col gap-2.5 p-[22px]">
+            <Link to="/admin/premiums" className="flex h-full flex-col gap-2.5 p-[22px]">
               <span className="text-sm font-semibold">Premi aktif</span>
               <span className="flex items-baseline gap-2.5">
                 <span className="text-[40px] font-extrabold leading-none tracking-[-0.03em]">248</span>
@@ -165,4 +165,4 @@ const Ringkasan = () => {
   );
 };
 
-export default Ringkasan;
+export default AdminOverviewPage;

@@ -45,7 +45,7 @@ const columns: DataTableColumn<IUser>[] = [
   },
 ];
 
-const Pengguna = () => {
+const UsersPage = () => {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -65,7 +65,7 @@ const Pengguna = () => {
   });
 
   return (
-    <AdminLayout active="pengguna" title="Pengguna">
+    <AdminLayout active="users" title="Pengguna">
       <div className="flex flex-wrap items-center gap-3">
         <SearchInput
           value={search}
@@ -117,4 +117,4 @@ const Pengguna = () => {
   );
 };
 
-export default Pengguna;
+export default UsersPage;

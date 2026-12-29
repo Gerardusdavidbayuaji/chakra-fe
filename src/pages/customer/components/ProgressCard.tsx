@@ -27,7 +27,7 @@ const ProgressCard = (props: propsProgressCard) => {
         <h2 id="h-prog" className="text-[15px] font-semibold">
           Progres premi
         </h2>
-        <Link to={`/premi/${premiumId}`} className="text-[13px] font-semibold text-primary hover:text-primary-hover">
+        <Link to={`/premiums/${premiumId}`} className="text-[13px] font-semibold text-primary hover:text-primary-hover">
           Detail
         </Link>
       </div>

@@ -74,7 +74,7 @@ const ResetPasswordPage = () => {
             melanjutkan.
           </AuthAlert>
           <Button asChild className="min-h-12 rounded-lg text-[15px]">
-            <Link to="/lupa-kata-sandi">Minta link baru</Link>
+            <Link to="/forgot-password">Minta link baru</Link>
           </Button>
           <Link to="/login" className="self-center text-[13px] font-semibold text-primary hover:text-primary-hover">
             Kembali ke halaman masuk

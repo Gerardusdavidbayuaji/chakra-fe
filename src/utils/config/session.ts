@@ -1,4 +1,4 @@
-export const SESSION_EXPIRED_PATH = "/sesi-berakhir";
+export const SESSION_EXPIRED_PATH = "/session-expired";
 
 /** Logout otomatis setelah tidak ada aktivitas selama ini. */
 export const IDLE_TIMEOUT_MINUTES = 30;

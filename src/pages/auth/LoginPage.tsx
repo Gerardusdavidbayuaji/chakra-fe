@@ -76,7 +76,7 @@ const LoginPage = () => {
           <div className="flex items-center justify-between">
             <Label htmlFor="login-password">Kata sandi</Label>
             <Link
-              to="/lupa-kata-sandi"
+              to="/forgot-password"
               state={{ email: email.trim() }}
               className="text-[13px] font-semibold text-primary hover:text-primary-hover"
             >

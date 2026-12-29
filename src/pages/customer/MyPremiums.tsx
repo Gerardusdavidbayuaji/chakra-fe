@@ -50,7 +50,7 @@ const buildItem = (p: IPremium): PremiumListItem => {
   };
 };
 
-const PremiSaya = () => {
+const MyPremiumsPage = () => {
   const [filter, setFilter] = useState<Filter>("all");
   // Nasabah hanya punya sedikit premi: ambil semua sekaligus, filter di klien
   const { data, isPending, isError, error, refetch } = usePremiums({ size: 100, sort: "createdAt desc" });
@@ -63,7 +63,7 @@ const PremiSaya = () => {
   const remainingActive = active.reduce((sum, i) => sum + i.remaining, 0);
 
   return (
-    <CustomerLayout active="premi" title="Premi saya" className="gap-5">
+    <CustomerLayout active="premiums" title="Premi saya" className="gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
           label="Filter status premi"
@@ -137,4 +137,4 @@ const PremiSaya = () => {
   );
 };
 
-export default PremiSaya;
+export default MyPremiumsPage;

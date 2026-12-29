@@ -39,7 +39,7 @@ const PremiumListRow = (props: propsPremiumListRow) => {
 
   return (
     <Link
-      to={`/premi/${item.id}`}
+      to={`/premiums/${item.id}`}
       className={cn(PREMIUM_ROW_GRID, "items-center border-b border-[#EEF2F8] px-6 py-5 last:border-b-0 hover:bg-muted/60")}
     >
       <span className="flex min-w-0 items-center gap-3.5">

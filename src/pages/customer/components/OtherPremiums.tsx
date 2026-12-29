@@ -31,14 +31,14 @@ const OtherPremiums = (props: propsOtherPremiums) => {
             <h2 id="h-other" className="text-[15px] font-semibold">
               Premi lain
             </h2>
-            <Link to="/premi" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
+            <Link to="/premiums" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
               Semua premi
             </Link>
           </div>
           {premiums.map((p) => (
             <Link
               key={p.id}
-              to={`/premi/${p.id}`}
+              to={`/premiums/${p.id}`}
               className="flex flex-col gap-2.5 rounded-[14px] border bg-background px-4 py-3.5 hover:bg-muted/60"
             >
               <span className="flex items-center justify-between gap-2">

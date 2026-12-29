@@ -16,11 +16,11 @@ export type SidebarFooter = {
 
 type propsSidebar = {
   variant: NavVariant;
-  /** id item aktif, mis. "beranda" / "ringkasan". */
+  /** id item aktif, mis. "home" / "overview". */
   active: string;
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
-  /** Badge per item, mis. { teralokasi: "6" }. */
+  /** Badge per item, mis. { unallocated: "6" }. */
   badges?: Record<string, string>;
   telegramLinked?: boolean;
   /** Kartu di bawah. Default: status Telegram untuk nasabah, kosong untuk admin. */

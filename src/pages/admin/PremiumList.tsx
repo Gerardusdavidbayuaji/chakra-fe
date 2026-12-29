@@ -14,9 +14,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AdminLayout from "@/pages/admin/components/AdminLayout";
-import PremiRowMenu, { type PremiMenuAction } from "@/pages/admin/components/PremiRowMenu";
+import PremiumRowMenu, { type PremiumMenuAction } from "@/pages/admin/components/PremiumRowMenu";
 import SegmentedTabs from "@/pages/admin/components/SegmentedTabs";
-import { NOT_YET_CONNECTED, toPremiRow, type PremiRow } from "@/pages/admin/helpers";
+import { NOT_YET_CONNECTED, toPremiumRow, type PremiumRow } from "@/pages/admin/helpers";
 import { usePremiums } from "@/utils/hooks/premiums/use-premium-queries";
 import { useUserDirectory } from "@/utils/hooks/users/use-user-queries";
 import { gridifyAnd } from "@/utils/config";
@@ -29,7 +29,7 @@ type ReminderFilter = "all" | "on" | "off";
 
 const statusFilter = (status: StatusTab) => (status === "all" ? undefined : `status=${status}`);
 
-const DaftarPremi = () => {
+const PremiumListPage = () => {
   const navigate = useNavigate();
   const [status, setStatus] = useState<StatusTab>("all");
   const [reminder, setReminder] = useState<ReminderFilter>("all");
@@ -49,21 +49,21 @@ const DaftarPremi = () => {
   const countCompleted = usePremiums({ size: 1, filters: statusFilter("Completed") }).data?.count;
   const countCancelled = usePremiums({ size: 1, filters: statusFilter("Cancelled") }).data?.count;
 
-  const rows = (premiumsQuery.data?.data ?? []).map((p) => toPremiRow(p, usersQuery.data));
+  const rows = (premiumsQuery.data?.data ?? []).map((p) => toPremiumRow(p, usersQuery.data));
 
-  const handleAction = (action: PremiMenuAction, row: PremiRow) => {
-    if (action === "detail") navigate(`/admin/premi/${row.id}`);
+  const handleAction = (action: PremiumMenuAction, row: PremiumRow) => {
+    if (action === "detail") navigate(`/admin/premiums/${row.id}`);
     else toast.info(NOT_YET_CONNECTED.title, { description: NOT_YET_CONNECTED.description });
   };
 
-  const columns: DataTableColumn<PremiRow>[] = [
+  const columns: DataTableColumn<PremiumRow>[] = [
     {
       key: "name",
       header: "Nasabah",
       className: "h-14",
       cell: (r) => (
         <Link
-          to={`/admin/premi/${r.id}`}
+          to={`/admin/premiums/${r.id}`}
           onClick={(e) => e.stopPropagation()}
           className="flex flex-col gap-0.5 no-underline"
         >
@@ -126,7 +126,7 @@ const DaftarPremi = () => {
       key: "menu",
       header: <span className="sr-only">Aksi</span>,
       align: "right",
-      cell: (r) => <PremiRowMenu row={r} onAction={handleAction} />,
+      cell: (r) => <PremiumRowMenu row={r} onAction={handleAction} />,
     },
   ];
 
@@ -138,7 +138,7 @@ const DaftarPremi = () => {
   ];
 
   return (
-    <AdminLayout active="premi" title="Daftar premi">
+    <AdminLayout active="premiums" title="Daftar premi">
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedTabs
           ariaLabel="Filter status"
@@ -169,7 +169,7 @@ const DaftarPremi = () => {
           </Select>
         </div>
         <Button asChild className="ml-auto rounded-lg px-4">
-          <Link to="/admin/premi/baru">
+          <Link to="/admin/premiums/new">
             <Plus strokeWidth={2} aria-hidden />
             Buat premi
           </Link>
@@ -215,4 +215,4 @@ const DaftarPremi = () => {
   );
 };
 
-export default DaftarPremi;
+export default PremiumListPage;

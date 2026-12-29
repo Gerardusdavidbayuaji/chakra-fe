@@ -38,7 +38,7 @@ const AdminLayout = (props: propsAdminLayout) => {
       title={title}
       crumb={crumb}
       user={{ name: user.name, email: user.email, role: TOPBAR_ROLE[user.role] }}
-      badges={unappliedCount ? { teralokasi: String(unappliedCount) } : undefined}
+      badges={unappliedCount ? { unallocated: String(unappliedCount) } : undefined}
       onLogout={() => void handleLogout()}
     >
       <div className={cn("flex w-full max-w-[1248px] flex-col gap-4", className)}>{children}</div>

@@ -62,11 +62,11 @@ const ComponentsPreview = () => {
   return (
     <MainLayout
       variant="admin"
-      active="ringkasan"
+      active="overview"
       title="Komponen"
       user={{ name: "Dimas Prasetyo", email: "dimas.prasetyo@chakra.id", role: "admin" }}
       onLogout={() => toast("Keluar")}
-      badges={{ teralokasi: "6" }}
+      badges={{ unallocated: "6" }}
     >
       <PageHeader
         title="Pratinjau komponen"

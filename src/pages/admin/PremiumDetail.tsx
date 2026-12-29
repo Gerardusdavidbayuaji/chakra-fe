@@ -23,7 +23,7 @@ import { INSTALLMENT_STATUS_PILL, type IInstallment } from "@/utils/apis/install
 import { premiumCode, premiumTitle, type IPremium } from "@/utils/apis/premiums";
 import type { ApiError } from "@/utils/config";
 
-const crumb = { label: "Daftar premi", to: "/admin/premi" };
+const crumb = { label: "Daftar premi", to: "/admin/premiums" };
 
 type DetailRow = {
   id: string;
@@ -74,7 +74,7 @@ const buildActivity = (premium: IPremium, installments: IInstallment[]): Activit
 
 const notYet = () => toast.info(NOT_YET_CONNECTED.title, { description: NOT_YET_CONNECTED.description });
 
-const DetailPremi = () => {
+const AdminPremiumDetailPage = () => {
   const { id } = useParams();
   const premiumQuery = usePremium(id);
   const installmentsQuery = usePremiumInstallments(id);
@@ -84,7 +84,7 @@ const DetailPremi = () => {
 
   if (queryError && (queryError.status === 404 || queryError.status === 400)) {
     return (
-      <AdminLayout active="premi" title="Premi tidak ditemukan" crumb={crumb}>
+      <AdminLayout active="premiums" title="Premi tidak ditemukan" crumb={crumb}>
         <Card>
           <EmptyState
             icon={SearchX}
@@ -92,7 +92,7 @@ const DetailPremi = () => {
             description="Premi dengan alamat ini tidak ada."
             action={
               <Button asChild variant="secondary">
-                <Link to="/admin/premi">Kembali ke daftar premi</Link>
+                <Link to="/admin/premiums">Kembali ke daftar premi</Link>
               </Button>
             }
           />
@@ -103,7 +103,7 @@ const DetailPremi = () => {
 
   if (queryError) {
     return (
-      <AdminLayout active="premi" title="Detail premi" crumb={crumb}>
+      <AdminLayout active="premiums" title="Detail premi" crumb={crumb}>
         <Card>
           <ErrorState
             title="Gagal memuat premi"
@@ -121,7 +121,7 @@ const DetailPremi = () => {
   const premium = premiumQuery.data;
   if (!premium) {
     return (
-      <AdminLayout active="premi" title="Detail premi" crumb={crumb}>
+      <AdminLayout active="premiums" title="Detail premi" crumb={crumb}>
         <Card className="flex flex-col gap-4 p-6" aria-busy="true">
           <Skeleton className="h-10 w-72" />
           <Skeleton className="h-16 w-full" />
@@ -224,7 +224,7 @@ const DetailPremi = () => {
 
   return (
     <AdminLayout
-      active="premi"
+      active="premiums"
       title={`${premiumCode(premium)} · ${customer.name}`}
       crumb={crumb}
       className="gap-5"
@@ -336,4 +336,4 @@ const DetailPremi = () => {
   );
 };
 
-export default DetailPremi;
+export default AdminPremiumDetailPage;

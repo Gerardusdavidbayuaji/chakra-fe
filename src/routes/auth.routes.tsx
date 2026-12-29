@@ -9,7 +9,7 @@ import { RESET_PASSWORD_PATH } from "@/pages/auth/helpers";
 
 // Pratinjau state layar hanya untuk pengembangan; import dinamis ikut terbuang di build production
 const devRoutes: RouteObject[] = import.meta.env.DEV
-  ? [{ path: "/status-layar", lazy: async () => ({ Component: (await import("@/pages/auth/ScreenStatesPage")).default }) }]
+  ? [{ path: "/screen-states", lazy: async () => ({ Component: (await import("@/pages/auth/ScreenStatesPage")).default }) }]
   : [];
 
 export default [
@@ -17,11 +17,11 @@ export default [
     element: <GuestRoute />,
     children: [
       { path: "/login", element: <LoginPage /> },
-      { path: "/lupa-kata-sandi", element: <ForgotPasswordPage /> },
+      { path: "/forgot-password", element: <ForgotPasswordPage /> },
     ],
   },
   // Di luar GuestRoute: link pemulihan membuat sesi login, halaman ini tetap harus tampil
   { path: RESET_PASSWORD_PATH, element: <ResetPasswordPage /> },
-  { path: "/sesi-berakhir", element: <SessionExpiredPage /> },
+  { path: "/session-expired", element: <SessionExpiredPage /> },
   ...devRoutes,
 ] satisfies RouteObject[];

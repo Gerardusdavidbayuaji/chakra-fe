@@ -21,7 +21,7 @@ type FieldState = { message: string; error: boolean };
 const lastDayOf = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 const groupDigits = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-const BuatPremi = () => {
+const CreatePremiumPage = () => {
   const navigate = useNavigate();
   const [customerId, setCustomerId] = useState(CUSTOMERS_WITHOUT_PREMI[0].id);
   const [total, setTotal] = useState("9000000");
@@ -121,15 +121,15 @@ const BuatPremi = () => {
       toast.success("Premi dan jadwal dibuat", {
         description: `${customer.name} · ${formatRupiah(totalN)} · ${tenorN} bulan`,
       });
-      navigate("/admin/premi");
+      navigate("/admin/premiums");
     }, 800);
   };
 
   return (
     <AdminLayout
-      active="buat"
+      active="create"
       title="Buat premi"
-      crumb={{ label: "Daftar premi", to: "/admin/premi" }}
+      crumb={{ label: "Daftar premi", to: "/admin/premiums" }}
       className="flex-row flex-wrap items-start gap-6"
     >
       <Card className="min-w-0 flex-[1_1_420px]">
@@ -197,7 +197,7 @@ const BuatPremi = () => {
 
           <div className="flex justify-end gap-2.5 border-t border-[#EEF2F8] pt-4">
             <Button asChild variant="secondary" className="rounded-lg px-4">
-              <Link to="/admin/premi">Batal</Link>
+              <Link to="/admin/premiums">Batal</Link>
             </Button>
             <Button type="submit" disabled={hasError} loading={submitting} className="rounded-lg">
               Buat premi &amp; jadwal
@@ -211,4 +211,4 @@ const BuatPremi = () => {
   );
 };
 
-export default BuatPremi;
+export default CreatePremiumPage;

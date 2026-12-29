@@ -66,7 +66,7 @@ const NextBillCard = (props: propsNextBillCard) => {
           </h2>
           <Pill kind={style.pill} />
         </div>
-        <Link to={`/premi/${premiumId}`} className="text-[13px] font-medium text-subtle-foreground hover:underline">
+        <Link to={`/premiums/${premiumId}`} className="text-[13px] font-medium text-subtle-foreground hover:underline">
           {premiumName} · <span className="text-muted-foreground">{polisNo}</span>
         </Link>
       </div>
@@ -93,7 +93,7 @@ const NextBillCard = (props: propsNextBillCard) => {
           </div>
           <div className="flex flex-wrap gap-2 sm:justify-end">
             <Button asChild variant="secondary" size="lg" className="px-[18px] font-semibold">
-              <Link to={`/premi/${premiumId}`}>Lihat jadwal</Link>
+              <Link to={`/premiums/${premiumId}`}>Lihat jadwal</Link>
             </Button>
             <Button size="lg" className="gap-2.5 shadow-[0_2px_6px_rgba(31,95,224,0.28)]" onClick={onPay}>
               Bayar sekarang
