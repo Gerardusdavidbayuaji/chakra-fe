@@ -13,11 +13,11 @@ Status sebuah Premium yang berarti seluruh rencana cicilan dihentikan.
 _Avoid_: Terminated, closed
 
 **Installment** (cicilan):
-Satu jadwal pembayaran di dalam sebuah Premium, dengan nomor urut, tanggal jatuh tempo, dan jumlah.
+Satu jadwal pembayaran di dalam sebuah Premium, dengan nomor urut, tanggal jatuh tempo, dan jumlah. Cicilan dibayar berurutan: cicilan ke-n hanya bisa dibayar jika semua cicilan sebelumnya sudah lunas.
 _Avoid_: Payment, bill
 
 **Installment cancelled** (cicilan dibatalkan):
-Status sebuah Installment yang berarti satu jadwal cicilan itu dibatalkan. Ini berbeda dari Premium cancelled.
+Status sebuah Installment yang belum lunas saat Premium dibatalkan. Cicilan yang sudah Paid tidak berubah. Ini berbeda dari Premium cancelled, dan tidak pernah berdiri sendiri.
 _Avoid_: Skipped, voided
 
 **Grace period** (masa tenggang):
