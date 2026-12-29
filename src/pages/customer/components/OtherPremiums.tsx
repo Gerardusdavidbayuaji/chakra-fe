@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 
 import { formatDate, formatRupiah } from "@/utils/formatter";
 import { Check } from "lucide-react";
-import type { RecentPayment } from "@/pages/customer/mockData";
+
+export type RecentPayment = { title: string; meta: string; amount: string };
 
 export type OtherPremium = {
   id: string;
@@ -61,12 +62,13 @@ const OtherPremiums = (props: propsOtherPremiums) => {
         </section>
       )}
 
+      {payments.length > 0 && (
       <section aria-labelledby="h-hist" className="flex flex-col gap-1">
         <h2 id="h-hist" className="mb-1.5 text-[15px] font-semibold">
           Pembayaran terakhir
         </h2>
         {payments.map((h) => (
-          <div key={h.title} className="flex items-center gap-3 border-b py-2.5">
+          <div key={h.title + h.meta} className="flex items-center gap-3 border-b py-2.5">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-success text-success-foreground">
               <Check className="size-[18px]" strokeWidth={1.75} aria-hidden />
             </span>
@@ -78,6 +80,7 @@ const OtherPremiums = (props: propsOtherPremiums) => {
           </div>
         ))}
       </section>
+      )}
     </div>
   );
 };

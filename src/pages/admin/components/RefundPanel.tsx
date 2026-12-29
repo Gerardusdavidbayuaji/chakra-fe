@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { UnappliedItem } from "@/pages/admin/mockData";
+import type { UnappliedItem } from "@/pages/admin/helpers";
 
 type propsRefundPanel = {
   item: UnappliedItem;

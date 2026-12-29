@@ -1,40 +1,49 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
 import { formatDate, formatRupiah } from "@/utils/formatter";
 import EmptyState from "@/components/feedback/EmptyState";
+import ErrorState from "@/components/feedback/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import CustomerLayout from "@/pages/customer/components/CustomerLayout";
 import PaymentFlowDialog from "@/pages/customer/components/PaymentFlowDialog";
 import PremiumSummary from "@/pages/customer/components/PremiumSummary";
 import ScheduleTable from "@/pages/customer/components/ScheduleTable";
 import type { PaymentOutcome, PaymentTarget } from "@/pages/customer/components/payment/types";
-import useMockLoading from "@/pages/customer/hooks/useMockLoading";
 import {
   buildPaymentTarget,
   buildSchedule,
   daysUntil,
-  findPremium,
   summarize,
   type ScheduleRow,
 } from "@/pages/customer/helpers";
-import { GRACE_DAYS } from "@/pages/customer/mockData";
+import { usePremium, usePremiumInstallments } from "@/utils/hooks/premiums/use-premium-queries";
+import { INSTALLMENTS_QUERY_KEY } from "@/utils/apis/installments";
+import { PREMIUMS_QUERY_KEY, premiumCode, premiumTitle } from "@/utils/apis/premiums";
+import type { ApiError } from "@/utils/config";
 
 const dueNote = (days: number) => (days >= 0 ? `${days} hari lagi` : `${-days} hari terlambat`);
 
+const crumb = { label: "Premi saya", to: "/premi" };
+
 const DetailPremi = () => {
   const { id } = useParams();
-  const premium = findPremium(id);
-  const loading = useMockLoading();
-  const [paidCount, setPaidCount] = useState(premium?.paidCount ?? 0);
+  const queryClient = useQueryClient();
+  const premiumQuery = usePremium(id);
+  const installmentsQuery = usePremiumInstallments(id);
   const [waitingNo, setWaitingNo] = useState<number>();
   const [flow, setFlow] = useState<{ target: PaymentTarget; resume: boolean }>();
 
-  if (!premium) {
+  const queryError = (premiumQuery.error ?? installmentsQuery.error) as ApiError | null;
+
+  // 404 dari BE juga dipakai untuk premi milik nasabah lain
+  if (queryError && (queryError.status === 404 || queryError.status === 400)) {
     return (
-      <CustomerLayout active="premi" title="Premi tidak ditemukan" crumb={{ label: "Premi saya", to: "/premi" }}>
+      <CustomerLayout active="premi" title="Premi tidak ditemukan" crumb={crumb}>
         <Card>
           <EmptyState
             title="Premi tidak ditemukan"
@@ -50,12 +59,43 @@ const DetailPremi = () => {
     );
   }
 
-  const schedule = buildSchedule(premium, paidCount, waitingNo);
-  const { total, paid, remaining, percent, completed } = summarize(premium, paidCount);
+  if (queryError) {
+    return (
+      <CustomerLayout active="premi" title="Detail premi" crumb={crumb}>
+        <Card>
+          <ErrorState
+            title="Gagal memuat premi"
+            description={queryError.message}
+            onRetry={() => {
+              void premiumQuery.refetch();
+              void installmentsQuery.refetch();
+            }}
+          />
+        </Card>
+      </CustomerLayout>
+    );
+  }
+
+  const premium = premiumQuery.data;
+  if (!premium) {
+    return (
+      <CustomerLayout active="premi" title="Detail premi" crumb={crumb}>
+        <Card className="flex flex-col gap-4 p-6" aria-busy="true">
+          <Skeleton className="h-6 w-56" />
+          <Skeleton className="h-4 w-full max-w-md" />
+          <Skeleton className="h-24 w-full" />
+        </Card>
+      </CustomerLayout>
+    );
+  }
+
+  const schedule = buildSchedule(installmentsQuery.data ?? [], waitingNo);
+  const { total, paid, remaining, percent } = summarize(premium);
   const next = schedule.find((r) => r.state === "next" || r.state === "waiting");
   const nextDays = next ? daysUntil(next.dueDate) : 0;
   const last = schedule[schedule.length - 1];
   const paidRows = schedule.filter((r) => r.state === "paid").length;
+  const canPay = premium.status === "Active";
 
   const startPay = (row: ScheduleRow) =>
     setFlow({ target: buildPaymentTarget(premium, row, schedule), resume: row.state === "waiting" });
@@ -65,8 +105,9 @@ const DetailPremi = () => {
     setFlow(undefined);
     if (!no) return;
     if (outcome === "paid") {
-      setPaidCount(no);
       setWaitingNo(undefined);
+      void queryClient.invalidateQueries({ queryKey: PREMIUMS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: INSTALLMENTS_QUERY_KEY });
     } else if (outcome === "waiting") {
       setWaitingNo(no);
     }
@@ -74,30 +115,32 @@ const DetailPremi = () => {
 
   const facts = [
     { label: "Total premi", value: formatRupiah(total) },
-    { label: "Tenor", value: `${premium.tenor} bulan` },
-    { label: "Jatuh tempo", value: `Setiap tanggal ${new Date(`${premium.startDate}T00:00:00`).getDate()}` },
-    { label: "Masa tenggang", value: `${GRACE_DAYS} hari` },
+    { label: "Tenor", value: `${premium.tenorMonths} bulan` },
+    { label: "Jatuh tempo", value: `Setiap tanggal ${premium.dueDayOfMonth}` },
+    { label: "Masa tenggang", value: `${premium.gracePeriodDays} hari` },
     { label: "Mulai", value: formatDate(premium.startDate) },
-    { label: "Selesai", value: formatDate(last.dueDate) },
+    { label: "Selesai", value: last ? formatDate(last.dueDate) : "—" },
   ];
 
   return (
-    <CustomerLayout active="premi" title={premium.name} crumb={{ label: "Premi saya", to: "/premi" }}>
+    <CustomerLayout active="premi" title={premiumTitle(premium)} crumb={crumb}>
       <PremiumSummary
-        polisNo={premium.polisNo}
-        completed={completed}
+        polisNo={premiumCode(premium)}
+        status={premium.status}
         facts={facts}
         paid={paid}
         remaining={remaining}
         percent={percent}
         next={
-          next && {
-            no: next.no,
-            amount: next.amount,
-            dueDate: next.dueDate,
-            dueIn: dueNote(nextDays),
-            waiting: next.state === "waiting",
-          }
+          canPay && next
+            ? {
+                no: next.no,
+                amount: next.amount,
+                dueDate: next.dueDate,
+                dueIn: dueNote(nextDays),
+                waiting: next.state === "waiting",
+              }
+            : undefined
         }
         onPay={() => next && startPay(next)}
       />
@@ -109,7 +152,9 @@ const DetailPremi = () => {
               Jadwal cicilan
             </h2>
             <span className="text-[13px] text-muted-foreground">
-              Cicilan dibayar berurutan. Cicilan berikutnya terbuka setelah yang sebelumnya lunas.
+              {premium.status === "Cancelled"
+                ? "Premi ini sudah dibatalkan. Cicilan yang belum lunas tidak bisa dibayar."
+                : "Cicilan dibayar berurutan. Cicilan berikutnya terbuka setelah yang sebelumnya lunas."}
             </span>
           </div>
           <span className="flex gap-4 text-xs text-subtle-foreground">
@@ -125,7 +170,12 @@ const DetailPremi = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <ScheduleTable rows={schedule} loading={loading} nextNote={dueNote(nextDays)} onPay={startPay} />
+          <ScheduleTable
+            rows={canPay ? schedule : schedule.map((r) => (r.state === "paid" ? r : { ...r, state: "locked" }))}
+            loading={installmentsQuery.isPending}
+            nextNote={dueNote(nextDays)}
+            onPay={startPay}
+          />
         </div>
 
         <div className="flex flex-wrap justify-between gap-2 px-6 py-4 text-[13px] text-muted-foreground">

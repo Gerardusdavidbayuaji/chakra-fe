@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
-import type { ActivityItem } from "@/pages/admin/mockData";
+
+export type ActivityItem = {
+  title: string;
+  meta: string;
+  tone: "primary" | "success" | "warning" | "neutral" | "danger";
+};
 
 type propsActivityLog = {
   items: ActivityItem[];

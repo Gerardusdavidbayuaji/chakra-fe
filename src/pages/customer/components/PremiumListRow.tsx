@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { formatRupiah } from "@/utils/formatter";
 import Pill from "@/components/ui/Pill";
-import type { PremiumIcon } from "@/pages/customer/mockData";
+import type { PillKind } from "@/utils/constants/pillKinds";
+
+export type PremiumIcon = "shield" | "heart" | "car";
 
 export const PREMIUM_ROW_GRID =
   "grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.4fr)_minmax(0,1fr)_40px] gap-6";
@@ -17,6 +19,7 @@ export type PremiumListItem = {
   polisNo: string;
   icon: PremiumIcon;
   completed: boolean;
+  statusPill: PillKind;
   paidCount: number;
   tenor: number;
   percent: number;
@@ -52,7 +55,7 @@ const PremiumListRow = (props: propsPremiumListRow) => {
           <span className="text-[15px] font-semibold">{item.name}</span>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
             {item.polisNo}
-            <Pill kind={item.completed ? "completed" : "active"} size="sm" />
+            <Pill kind={item.statusPill} size="sm" />
           </span>
         </span>
       </span>

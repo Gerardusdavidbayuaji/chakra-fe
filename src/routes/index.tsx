@@ -1,6 +1,5 @@
 import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router-dom";
 
-import ComponentsPreview from "@/pages/ComponentsPreview";
 import NotFound from "@/pages/not-found";
 
 // Setiap fitur mendaftarkan rutenya sendiri di src/routes/<nama>.routes.tsx
@@ -8,12 +7,13 @@ import NotFound from "@/pages/not-found";
 const modules = import.meta.glob<{ default: RouteObject[] }>("./*.routes.tsx", { eager: true });
 const featureRoutes = Object.values(modules).flatMap((m) => m.default);
 
-export default function Router() {
-  const router = createBrowserRouter([
-    ...featureRoutes,
-    { path: "/komponen", element: <ComponentsPreview /> },
-    { path: "*", element: <NotFound /> },
-  ]);
+// Katalog komponen hanya untuk pengembangan; import dinamis ikut terbuang di build production
+const devRoutes: RouteObject[] = import.meta.env.DEV
+  ? [{ path: "/komponen", lazy: async () => ({ Component: (await import("@/pages/ComponentsPreview")).default }) }]
+  : [];
 
+const router = createBrowserRouter([...featureRoutes, ...devRoutes, { path: "*", element: <NotFound /> }]);
+
+export default function Router() {
   return <RouterProvider router={router} />;
 }

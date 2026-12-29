@@ -1,7 +1,8 @@
 import { Info, Lock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { IDLE_TIMEOUT_MINUTES, isSafeRedirectPath } from "@/utils/config";
 
 /** Latar belakang aplikasi yang disamarkan di balik dialog (dekoratif). */
 const GhostApp = () => {
@@ -23,6 +24,13 @@ const GhostApp = () => {
 };
 
 const SessionExpiredPage = () => {
+  const [params] = useSearchParams();
+  const from = params.get("dari");
+  const description =
+    params.get("alasan") === "idle"
+      ? `Demi keamanan, Anda keluar otomatis setelah ${IDLE_TIMEOUT_MINUTES} menit tidak aktif.`
+      : "Sesi login Anda sudah tidak berlaku, misalnya karena kedaluwarsa atau keluar dari perangkat lain.";
+
   return (
     <>
       <GhostApp />
@@ -42,8 +50,8 @@ const SessionExpiredPage = () => {
               Sesi Anda berakhir
             </h1>
             <p id="se-d" className="text-sm leading-[1.6] text-subtle-foreground">
-              Demi keamanan, Anda keluar otomatis setelah 30 menit tidak aktif. Masuk lagi untuk melanjutkan dari
-              halaman ini.
+              {description} Masuk lagi untuk melanjutkan
+              {isSafeRedirectPath(from) ? " dari halaman terakhir Anda." : "."}
             </p>
           </div>
           <div className="flex gap-2.5 rounded-lg bg-muted p-3 text-[13px] leading-normal text-subtle-foreground">
@@ -51,7 +59,7 @@ const SessionExpiredPage = () => {
             <span>Pembayaran yang sedang diproses Midtrans tidak terpengaruh.</span>
           </div>
           <Button asChild className="min-h-12 rounded-lg text-[15px]">
-            <Link to="/login" autoFocus>
+            <Link to="/login" state={isSafeRedirectPath(from) ? { from } : undefined} autoFocus>
               Masuk lagi
             </Link>
           </Button>

@@ -1,36 +1,95 @@
-import { useState } from "react";
 import { Ban, Lock, Pause, Pencil, Play, SearchX } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
-import { formatRupiah } from "@/utils/formatter";
+import { formatDate, formatDateTime, formatRupiah } from "@/utils/formatter";
+import type { PillKind } from "@/utils/constants/pillKinds";
 import DataTable, { type DataTableColumn } from "@/components/data/DataTable";
-import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import EmptyState from "@/components/feedback/EmptyState";
+import ErrorState from "@/components/feedback/ErrorState";
 import Avatar from "@/components/ui/Avatar";
 import Pill from "@/components/ui/Pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import ActivityLog from "@/pages/admin/components/ActivityLog";
+import ActivityLog, { type ActivityItem } from "@/pages/admin/components/ActivityLog";
 import AdminLayout from "@/pages/admin/components/AdminLayout";
-import { getPremiDetail, type DetailInstallment, type PremiDetail } from "@/pages/admin/mockData";
+import { customerOf, NOT_YET_CONNECTED } from "@/pages/admin/helpers";
+import { usePremium, usePremiumInstallments } from "@/utils/hooks/premiums/use-premium-queries";
+import { useUserDirectory } from "@/utils/hooks/users/use-user-queries";
+import { INSTALLMENT_STATUS_PILL, type IInstallment } from "@/utils/apis/installments";
+import { premiumCode, premiumTitle, type IPremium } from "@/utils/apis/premiums";
+import type { ApiError } from "@/utils/config";
 
-const NOW_LABEL = "6 Des 2026, 16.40";
+const crumb = { label: "Daftar premi", to: "/admin/premi" };
+
+type DetailRow = {
+  id: string;
+  no: number;
+  due: string;
+  amount: number;
+  status: PillKind;
+  isPaid: boolean;
+  hasLink: boolean;
+  paidAt: string;
+  via: string;
+  ref: string;
+};
+
+const toDetailRow = (i: IInstallment): DetailRow => {
+  const isPaid = i.status === "Paid";
+  return {
+    id: i.id,
+    no: i.installmentNumber,
+    due: formatDate(i.dueDate),
+    amount: i.amount,
+    status: INSTALLMENT_STATUS_PILL[i.status],
+    isPaid,
+    hasLink: !isPaid && !!i.paymentOrderId,
+    paidAt: i.paidAt ? formatDateTime(i.paidAt) : "—",
+    // Lunas tanpa order Midtrans = ditandai lunas manual oleh admin
+    via: isPaid ? (i.paymentOrderId ? "Midtrans" : "Manual") : i.paymentOrderId ? "Link Midtrans dibuat" : "",
+    ref: i.paymentOrderId ?? "—",
+  };
+};
+
+// TODO(api): belum ada endpoint log aktivitas; sementara disusun dari data premi & cicilan
+const buildActivity = (premium: IPremium, installments: IInstallment[]): ActivityItem[] => {
+  const items: (ActivityItem & { at: string })[] = installments
+    .filter((i) => i.paidAt)
+    .map((i) => ({
+      at: i.paidAt!,
+      title: `Cicilan ke-${i.installmentNumber} lunas`,
+      meta: `${formatDateTime(i.paidAt!)} · ${i.paymentOrderId ? "Midtrans" : "Manual"}`,
+      tone: "success",
+    }));
+  if (premium.status === "Cancelled") {
+    items.push({ at: premium.updatedAt, title: "Premi dibatalkan", meta: formatDateTime(premium.updatedAt), tone: "danger" });
+  }
+  items.push({ at: premium.createdAt, title: "Premi dibuat", meta: formatDateTime(premium.createdAt), tone: "neutral" });
+  return items.sort((a, b) => b.at.localeCompare(a.at)).map(({ title, meta, tone }) => ({ title, meta, tone }));
+};
+
+const notYet = () => toast.info(NOT_YET_CONNECTED.title, { description: NOT_YET_CONNECTED.description });
 
 const DetailPremi = () => {
-  const { id = "" } = useParams();
-  const [initial] = useState(() => getPremiDetail(id));
+  const { id } = useParams();
+  const premiumQuery = usePremium(id);
+  const installmentsQuery = usePremiumInstallments(id);
+  const usersQuery = useUserDirectory();
 
-  if (!initial) {
+  const queryError = (premiumQuery.error ?? installmentsQuery.error) as ApiError | null;
+
+  if (queryError && (queryError.status === 404 || queryError.status === 400)) {
     return (
-      <AdminLayout active="premi" title="Premi tidak ditemukan" crumb={{ label: "Daftar premi", to: "/admin/premi" }}>
+      <AdminLayout active="premi" title="Premi tidak ditemukan" crumb={crumb}>
         <Card>
           <EmptyState
             icon={SearchX}
             title="Premi tidak ditemukan"
-            description={`Tidak ada premi dengan nomor ${id}.`}
+            description="Premi dengan alamat ini tidak ada."
             action={
               <Button asChild variant="secondary">
                 <Link to="/admin/premi">Kembali ke daftar premi</Link>
@@ -42,82 +101,57 @@ const DetailPremi = () => {
     );
   }
 
-  return <DetailContent key={initial.id} initial={initial} />;
-};
+  if (queryError) {
+    return (
+      <AdminLayout active="premi" title="Detail premi" crumb={crumb}>
+        <Card>
+          <ErrorState
+            title="Gagal memuat premi"
+            description={queryError.message}
+            onRetry={() => {
+              void premiumQuery.refetch();
+              void installmentsQuery.refetch();
+            }}
+          />
+        </Card>
+      </AdminLayout>
+    );
+  }
 
-type propsDetailContent = { initial: PremiDetail };
+  const premium = premiumQuery.data;
+  if (!premium) {
+    return (
+      <AdminLayout active="premi" title="Detail premi" crumb={crumb}>
+        <Card className="flex flex-col gap-4 p-6" aria-busy="true">
+          <Skeleton className="h-10 w-72" />
+          <Skeleton className="h-16 w-full" />
+        </Card>
+      </AdminLayout>
+    );
+  }
 
-const DetailContent = (props: propsDetailContent) => {
-  const { initial } = props;
-  const [detail, setDetail] = useState(initial);
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-
-  const paidCount = detail.installments.filter((i) => i.status === "paid").length;
-  const nextIndex = detail.cancelled ? -1 : detail.installments.findIndex((i) => i.status === "pending");
-  const nextNo = nextIndex >= 0 ? detail.installments[nextIndex].no : null;
-  const remaining = detail.installments.filter((i) => i.status === "pending").reduce((sum, i) => sum + i.amount, 0);
-  const locked = Boolean(detail.lock) && !detail.cancelled;
-  const done = paidCount === detail.tenor;
-
-  const markPaid = (no: number) => {
-    setDetail((d) => ({
-      ...d,
-      lock: undefined,
-      installments: d.installments.map((i) =>
-        i.no === no ? { ...i, status: "paid", hasLink: false, paidAt: NOW_LABEL, via: "Manual · Dimas Prasetyo", ref: "—" } : i
-      ),
-      activity: [
-        {
-          title: `Cicilan ke-${no} ditandai lunas manual`,
-          meta: `${NOW_LABEL} · Dimas Prasetyo`,
-          tone: "success",
-        },
-        ...d.activity,
-      ],
-    }));
-    toast.success(`Cicilan ke-${no} ditandai lunas`, { description: detail.name });
-  };
-
-  const toggleReminder = () => {
-    const pausing = detail.reminderOn;
-    setDetail((d) => ({
-      ...d,
-      reminderOn: !pausing,
-      activity: [
-        { title: pausing ? "Pengingat Telegram dijeda" : "Pengingat Telegram dilanjutkan", meta: `${NOW_LABEL} · Dimas Prasetyo`, tone: "neutral" },
-        ...d.activity,
-      ],
-    }));
-    toast.success(pausing ? "Pengingat dijeda" : "Pengingat dilanjutkan");
-  };
-
-  const confirmCancel = (reason: string) => {
-    setCancelling(true);
-    window.setTimeout(() => {
-      setDetail((d) => ({
-        ...d,
-        cancelled: true,
-        reminderOn: false,
-        activity: [{ title: "Premi dibatalkan", meta: `${NOW_LABEL} · Dimas Prasetyo · "${reason}"`, tone: "danger" }, ...d.activity],
-      }));
-      toast.success("Premi dibatalkan", { description: detail.name });
-      setCancelling(false);
-      setCancelOpen(false);
-    }, 700);
-  };
+  const installments = installmentsQuery.data ?? [];
+  const rows = installments.map(toDetailRow);
+  const customer = customerOf(premium, usersQuery.data);
+  const cancelled = premium.status === "Cancelled";
+  const done = premium.status === "Completed";
+  const reminderOn = !premium.remindersPaused;
+  const nextNo = premium.status === "Active" ? rows.find((r) => !r.isPaid && r.status !== "cancelled")?.no : undefined;
+  // BE menolak edit (409) begitu ada link pembayaran yang pernah dibuat
+  const locked = !cancelled && installments.some((i) => i.paymentOrderId);
+  const linkRow = rows.find((r) => r.hasLink);
 
   const facts = [
-    { k: "Total premi", v: formatRupiah(detail.total) },
-    { k: "Tenor", v: `${detail.tenor} bulan` },
-    { k: "Jatuh tempo", v: `Tgl ${detail.dueDay}` },
-    { k: "Masa tenggang", v: `${detail.grace} hari` },
-    { k: "Mulai", v: detail.start },
-    { k: "Lunas", v: `${paidCount} dari ${detail.tenor}` },
-    { k: "Sisa", v: formatRupiah(detail.cancelled ? 0 : remaining), primary: true },
+    { k: "Total premi", v: formatRupiah(premium.totalAmount) },
+    { k: "Tenor", v: `${premium.tenorMonths} bulan` },
+    { k: "Jatuh tempo", v: `Tgl ${premium.dueDayOfMonth}` },
+    { k: "Masa tenggang", v: `${premium.gracePeriodDays} hari` },
+    { k: "Mulai", v: formatDate(premium.startDate) },
+    { k: "Lunas", v: `${premium.paidInstallmentCount} dari ${premium.tenorMonths}` },
+    { k: "Sisa", v: formatRupiah(cancelled ? 0 : premium.remainingAmount), primary: true },
   ];
 
-  const columns: DataTableColumn<DetailInstallment>[] = [
+  const columns: DataTableColumn<DetailRow>[] = [
     {
       key: "no",
       header: "No.",
@@ -136,7 +170,7 @@ const DetailContent = (props: propsDetailContent) => {
       header: "Status",
       cell: (r) => (
         <span className="flex items-center gap-1.5">
-          <Pill kind={r.status === "paid" ? "paid" : "pending"} />
+          <Pill kind={r.status} />
           {r.hasLink && <Pill kind="link_active" />}
         </span>
       ),
@@ -157,20 +191,20 @@ const DetailContent = (props: propsDetailContent) => {
       align: "right",
       className: "pr-5",
       cell: (r) => {
-        if (r.status === "paid") return <span className="text-xs text-muted-foreground">{r.ref}</span>;
+        if (r.isPaid) return <span className="text-xs text-muted-foreground">{r.ref}</span>;
         if (r.no === nextNo) {
           return (
             <Button
               variant="secondary"
               size="sm"
               className="rounded-md border-primary font-bold text-primary hover:bg-primary-50"
-              onClick={() => markPaid(r.no)}
+              onClick={notYet}
             >
               Tandai lunas
             </Button>
           );
         }
-        const reason = detail.cancelled ? "Premi sudah dibatalkan" : `Tandai cicilan ke-${nextNo} terlebih dahulu`;
+        const reason = cancelled ? "Premi sudah dibatalkan" : nextNo ? `Tandai cicilan ke-${nextNo} terlebih dahulu` : "Tidak ada tagihan";
         return (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -191,30 +225,32 @@ const DetailContent = (props: propsDetailContent) => {
   return (
     <AdminLayout
       active="premi"
-      title={`${detail.id} · ${detail.name}`}
-      crumb={{ label: "Daftar premi", to: "/admin/premi" }}
+      title={`${premiumCode(premium)} · ${customer.name}`}
+      crumb={crumb}
       className="gap-5"
     >
       <Card role="region" aria-label="Ringkasan premi" className="flex flex-col gap-5 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <Avatar name={detail.name} size="lg" />
+            <Avatar name={customer.name} size="lg" />
             <div className="flex flex-col gap-1">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-lg font-bold">{detail.product}</span>
-                {detail.cancelled ? (
+                <span className="text-lg font-bold">{premiumTitle(premium)}</span>
+                {cancelled ? (
                   <Pill kind="cancelled" />
                 ) : done ? (
                   <Pill kind="completed" />
                 ) : (
                   <>
                     <Pill kind="active" />
-                    <Pill kind={detail.reminderOn ? "rem_on" : "rem_off"} label={detail.reminderOn ? "Pengingat aktif" : "Pengingat dijeda"} />
+                    <Pill kind={reminderOn ? "rem_on" : "rem_off"} label={reminderOn ? "Pengingat aktif" : "Pengingat dijeda"} />
                   </>
                 )}
               </span>
               <span className="text-[13px] text-muted-foreground">
-                {detail.name} · {detail.email} · Telegram {detail.telegramLinked ? "terhubung" : "belum terhubung"}
+                {customer.name} · {customer.email}
+                {customer.telegramLinked !== null &&
+                  ` · Telegram ${customer.telegramLinked ? "terhubung" : "belum terhubung"}`}
               </span>
             </div>
           </div>
@@ -223,30 +259,21 @@ const DetailContent = (props: propsDetailContent) => {
               variant="secondary"
               className="rounded-lg px-3.5"
               aria-describedby={locked ? "lock-msg" : undefined}
-              disabled={detail.cancelled}
-              onClick={() =>
-                locked
-                  ? toast.error("Tidak dapat diubah", { description: "Link pembayaran sudah dibuat." })
-                  : toast.info("Edit premi", { description: "Halaman edit belum tersedia pada prototipe ini." })
-              }
+              disabled={cancelled || locked}
+              onClick={notYet}
             >
               <Pencil strokeWidth={1.5} aria-hidden />
               Edit
             </Button>
-            <Button
-              variant="secondary"
-              className="rounded-lg px-3.5"
-              disabled={detail.cancelled || done}
-              onClick={toggleReminder}
-            >
-              {detail.reminderOn ? <Pause strokeWidth={1.75} aria-hidden /> : <Play strokeWidth={1.75} aria-hidden />}
-              {detail.reminderOn ? "Jeda pengingat" : "Lanjutkan pengingat"}
+            <Button variant="secondary" className="rounded-lg px-3.5" disabled={cancelled || done} onClick={notYet}>
+              {reminderOn ? <Pause strokeWidth={1.75} aria-hidden /> : <Play strokeWidth={1.75} aria-hidden />}
+              {reminderOn ? "Jeda pengingat" : "Lanjutkan pengingat"}
             </Button>
             <Button
               variant="destructiveOutline"
               className="rounded-lg px-3.5"
-              disabled={detail.cancelled || done}
-              onClick={() => setCancelOpen(true)}
+              disabled={cancelled || done}
+              onClick={notYet}
             >
               <Ban strokeWidth={1.5} aria-hidden />
               Batalkan premi
@@ -254,12 +281,17 @@ const DetailContent = (props: propsDetailContent) => {
           </div>
         </div>
 
-        {locked && detail.lock && (
-          <div id="lock-msg" role="alert" className="flex items-start gap-3 rounded-lg bg-warning px-4 py-3.5 text-[#6B4100]">
+        {locked && (
+          <div id="lock-msg" role="status" className="flex items-start gap-3 rounded-lg bg-warning px-4 py-3.5 text-[#6B4100]">
             <Lock className="mt-0.5 size-[18px] flex-none" strokeWidth={1.75} aria-hidden />
             <div className="flex flex-1 flex-col gap-[3px]">
               <span className="text-sm font-bold">Tidak dapat diubah, link pembayaran sudah dibuat</span>
-              <span className="text-[13px] leading-normal">{detail.lock.text}</span>
+              <span className="text-[13px] leading-normal">
+                {linkRow
+                  ? `Ada link Midtrans untuk cicilan ke-${linkRow.no} (order ${linkRow.ref}).`
+                  : "Link pembayaran sudah pernah dibuat untuk premi ini."}{" "}
+                Nominal dan jadwal premi tidak bisa diedit lagi.
+              </span>
             </div>
             <span className="rounded-sm bg-[#6B4100]/[0.08] px-1.5 py-[3px] text-[11px] font-semibold">409</span>
           </div>
@@ -286,9 +318,10 @@ const DetailContent = (props: propsDetailContent) => {
           <DataTable
             className="rounded-none border-0 border-t shadow-none [&_table]:min-w-[720px] [&_table]:text-[13px] [&_td]:px-3.5 [&_th]:px-3.5 [&_th]:text-xs"
             columns={columns}
-            rows={detail.installments}
-            rowKey={(r) => String(r.no)}
-            selectedKey={nextNo ? String(nextNo) : undefined}
+            rows={rows}
+            rowKey={(r) => r.id}
+            loading={installmentsQuery.isPending}
+            selectedKey={rows.find((r) => r.no === nextNo)?.id}
           />
         </Card>
 
@@ -296,21 +329,9 @@ const DetailContent = (props: propsDetailContent) => {
           <h2 id="h-log" className="mb-3.5 text-[15px] font-bold">
             Aktivitas
           </h2>
-          <ActivityLog items={detail.activity} />
+          <ActivityLog items={buildActivity(premium, installments)} />
         </Card>
       </div>
-
-      <ConfirmDialog
-        open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        title="Batalkan premi?"
-        description={`Premi ${detail.id} atas nama ${detail.name} akan dibatalkan. Cicilan yang belum dibayar tidak ditagih lagi dan pengingat dihentikan. Tindakan ini tidak dapat diurungkan.`}
-        confirmLabel="Batalkan premi"
-        cancelLabel="Kembali"
-        reasonLabel="Alasan pembatalan"
-        loading={cancelling}
-        onConfirm={confirmCancel}
-      />
     </AdminLayout>
   );
 };

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { formatDate, formatRupiah } from "@/utils/formatter";
 import EmptyState from "@/components/feedback/EmptyState";
+import ErrorState from "@/components/feedback/ErrorState";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import CustomerLayout from "@/pages/customer/components/CustomerLayout";
@@ -11,36 +12,38 @@ import PremiumListRow, {
   type PremiumListItem,
 } from "@/pages/customer/components/PremiumListRow";
 import SegmentedTabs from "@/pages/customer/components/SegmentedTabs";
-import useMockLoading from "@/pages/customer/hooks/useMockLoading";
-import { buildSchedule, daysUntil, summarize } from "@/pages/customer/helpers";
-import { PREMIUMS } from "@/pages/customer/mockData";
+import { daysUntil, summarize } from "@/pages/customer/helpers";
+import { usePremiums } from "@/utils/hooks/premiums/use-premium-queries";
+import { PREMIUM_STATUS_PILL, premiumCode, premiumTitle, type IPremium } from "@/utils/apis/premiums";
 
 type Filter = "all" | "active" | "completed";
 
-const buildItem = (p: (typeof PREMIUMS)[number]): PremiumListItem => {
+const buildItem = (p: IPremium): PremiumListItem => {
   const { total, remaining, percent, completed } = summarize(p);
-  const schedule = buildSchedule(p);
-  const next = schedule.find((r) => r.state === "next");
-  const lastPaid = schedule[p.paidCount - 1];
+  const nextNo = p.paidInstallmentCount + 1;
 
   let dueSub = "";
-  if (next) {
-    const days = daysUntil(next.dueDate);
-    dueSub = `Cicilan ke-${next.no} · ${formatRupiah(next.amount)}${days >= 0 && days <= 14 ? ` · ${days} hari lagi` : ""}`;
-  } else if (lastPaid?.paidAt) {
-    dueSub = `Lunas ${formatDate(lastPaid.paidAt)}`;
+  if (p.status === "Cancelled") {
+    dueSub = "Premi dibatalkan";
+  } else if (p.nextDueDate) {
+    const days = daysUntil(p.nextDueDate);
+    const soon = days >= 0 && days <= 14 ? ` · ${days} hari lagi` : days < 0 ? ` · ${-days} hari lewat` : "";
+    dueSub = `Cicilan ke-${nextNo} · ${formatRupiah(p.baseInstallmentAmount)}${soon}`;
+  } else if (completed) {
+    dueSub = "Semua cicilan lunas";
   }
 
   return {
     id: p.id,
-    name: p.name,
-    polisNo: p.polisNo,
-    icon: p.icon,
+    name: premiumTitle(p),
+    polisNo: premiumCode(p),
+    icon: "shield",
     completed,
-    paidCount: p.paidCount,
-    tenor: p.tenor,
+    statusPill: PREMIUM_STATUS_PILL[p.status],
+    paidCount: p.paidInstallmentCount,
+    tenor: p.tenorMonths,
     percent,
-    due: next ? formatDate(next.dueDate) : "Selesai",
+    due: p.status === "Active" && p.nextDueDate ? formatDate(p.nextDueDate) : completed ? "Selesai" : "—",
     dueSub,
     remaining,
     total,
@@ -49,11 +52,13 @@ const buildItem = (p: (typeof PREMIUMS)[number]): PremiumListItem => {
 
 const PremiSaya = () => {
   const [filter, setFilter] = useState<Filter>("all");
-  const loading = useMockLoading();
+  // Nasabah hanya punya sedikit premi: ambil semua sekaligus, filter di klien
+  const { data, isPending, isError, error, refetch } = usePremiums({ size: 100, sort: "createdAt desc" });
 
-  const items = PREMIUMS.map(buildItem);
-  const active = items.filter((i) => !i.completed);
-  const done = items.filter((i) => i.completed);
+  const premiums = data?.data ?? [];
+  const items = premiums.map(buildItem);
+  const active = items.filter((_, i) => premiums[i].status === "Active");
+  const done = items.filter((_, i) => premiums[i].status === "Completed");
   const visible = filter === "all" ? items : filter === "active" ? active : done;
   const remainingActive = active.reduce((sum, i) => sum + i.remaining, 0);
 
@@ -91,7 +96,7 @@ const PremiSaya = () => {
             <span />
           </div>
 
-          {loading ? (
+          {isPending ? (
             <div aria-busy="true">
               {Array.from({ length: 3 }, (_, i) => (
                 <div key={i} className={cn(PREMIUM_ROW_GRID, "items-center border-b border-[#EEF2F8] px-6 py-5")}>
@@ -109,10 +114,14 @@ const PremiSaya = () => {
                 </div>
               ))}
             </div>
+          ) : isError ? (
+            <ErrorState title="Gagal memuat premi" description={error.message} onRetry={() => void refetch()} />
           ) : visible.length === 0 ? (
             <EmptyState
               title="Belum ada premi"
-              description="Tidak ada premi dengan status ini."
+              description={
+                items.length === 0 ? "Belum ada premi yang terdaftar di akun Anda." : "Tidak ada premi dengan status ini."
+              }
             />
           ) : (
             visible.map((item) => <PremiumListRow key={item.id} item={item} />)

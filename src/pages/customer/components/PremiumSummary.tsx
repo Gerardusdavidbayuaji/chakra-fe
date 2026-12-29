@@ -2,10 +2,11 @@ import { formatDate, formatRupiah } from "@/utils/formatter";
 import Pill from "@/components/ui/Pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PREMIUM_STATUS_PILL, type PremiumStatus } from "@/utils/apis/premiums";
 
 type propsPremiumSummary = {
   polisNo: string;
-  completed: boolean;
+  status: PremiumStatus;
   facts: { label: string; value: string }[];
   paid: number;
   remaining: number;
@@ -22,13 +23,14 @@ type propsPremiumSummary = {
 };
 
 const PremiumSummary = (props: propsPremiumSummary) => {
-  const { polisNo, completed, facts, paid, remaining, percent, next, onPay } = props;
+  const { polisNo, status, facts, paid, remaining, percent, next, onPay } = props;
+  const completed = status === "Completed";
 
   return (
     <Card role="region" aria-label="Ringkasan premi" className="flex flex-wrap gap-7 p-6">
       <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Pill kind={completed ? "completed" : "active"} />
+          <Pill kind={PREMIUM_STATUS_PILL[status]} />
           <span className="text-[13px] text-muted-foreground">
             No. polis <strong className="font-semibold text-foreground">{polisNo}</strong>
           </span>
@@ -79,6 +81,14 @@ const PremiumSummary = (props: propsPremiumSummary) => {
             <Button size="lg" className="mt-1.5 min-h-12 w-full" onClick={onPay}>
               {next.waiting ? "Lanjutkan pembayaran" : `Bayar cicilan ke-${next.no}`}
             </Button>
+          </>
+        ) : status === "Cancelled" ? (
+          <>
+            <Pill kind="cancelled" size="sm" className="self-start" />
+            <span className="text-[22px] font-extrabold tracking-[-0.02em]">Premi dibatalkan</span>
+            <span className="text-[13px] text-subtle-foreground">
+              Tidak ada tagihan yang bisa dibayar. Hubungi agen Anda bila ada pertanyaan.
+            </span>
           </>
         ) : (
           <>

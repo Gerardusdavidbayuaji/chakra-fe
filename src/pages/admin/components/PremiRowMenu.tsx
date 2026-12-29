@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { PremiRow } from "@/pages/admin/mockData";
+import type { PremiRow } from "@/pages/admin/helpers";
 
 export type PremiMenuAction = "detail" | "edit" | "toggle-reminder" | "mark-paid" | "cancel";
 

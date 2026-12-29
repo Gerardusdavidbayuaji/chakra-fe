@@ -1,63 +1,35 @@
 import { useState } from "react";
-import { Inbox } from "lucide-react";
+import { History, Inbox } from "lucide-react";
 import { toast } from "sonner";
 
 import { formatRupiah } from "@/utils/formatter";
 import DataTable, { type DataTableColumn } from "@/components/data/DataTable";
+import Pagination from "@/components/data/Pagination";
 import EmptyState from "@/components/feedback/EmptyState";
+import ErrorState from "@/components/feedback/ErrorState";
 import Pill from "@/components/ui/Pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import AdminLayout from "@/pages/admin/components/AdminLayout";
-import DoneList from "@/pages/admin/components/DoneList";
 import RefundPanel from "@/pages/admin/components/RefundPanel";
 import SegmentedTabs from "@/pages/admin/components/SegmentedTabs";
-import { DONE_ITEMS, UNAPPLIED_ITEMS, type DoneItem, type UnappliedItem } from "@/pages/admin/mockData";
+import { NOT_YET_CONNECTED, toUnappliedItem, type UnappliedItem } from "@/pages/admin/helpers";
+import { useUnappliedPayments } from "@/utils/hooks/payments/use-payment-queries";
 
-const NOW_LABEL = "6 Des 2026, 16.40";
-const HISTORY_BASE = 24;
+const PAGE_SIZE = 20;
+
+const notYet = () => toast.info(NOT_YET_CONNECTED.title, { description: NOT_YET_CONNECTED.description });
 
 const BelumTeralokasi = () => {
   const [tab, setTab] = useState("open");
-  const [items, setItems] = useState(UNAPPLIED_ITEMS);
-  const [done, setDone] = useState(DONE_ITEMS);
+  const [page, setPage] = useState(1);
   const [refundId, setRefundId] = useState<string>();
-  const [refunding, setRefunding] = useState(false);
 
+  const paymentsQuery = useUnappliedPayments({ page, size: PAGE_SIZE });
+  const items = (paymentsQuery.data?.data ?? []).map(toUnappliedItem);
+  const total = paymentsQuery.data?.count ?? 0;
   const refundItem = items.find((i) => i.id === refundId);
-  const totalHeld = items.reduce((sum, i) => sum + i.amount, 0);
-  const resolvedExtra = done.length - DONE_ITEMS.length;
-
-  const resolve = (item: UnappliedItem, entry: Omit<DoneItem, "id" | "name" | "amount">) => {
-    setItems((prev) => prev.filter((i) => i.id !== item.id));
-    setDone((prev) => [
-      { id: `done-${item.id}`, name: item.name, amount: formatRupiah(item.amount), ...entry },
-      ...prev,
-    ]);
-  };
-
-  const allocate = (item: UnappliedItem) => {
-    resolve(item, {
-      kind: "allocated",
-      detail: `Ke ${item.allocateTo}`,
-      meta: `${NOW_LABEL} · Dimas Prasetyo`,
-    });
-    toast.success("Pembayaran dialokasikan", { description: `${item.name} · ${formatRupiah(item.amount)} ke ${item.allocateTo}` });
-  };
-
-  const submitRefund = (item: UnappliedItem, values: { reference: string; note: string }) => {
-    setRefunding(true);
-    window.setTimeout(() => {
-      resolve(item, {
-        kind: "refunded",
-        detail: `Ref ${values.reference}`,
-        meta: `${NOW_LABEL} · Dimas Prasetyo${values.note ? ` · "${values.note}"` : ""}`,
-      });
-      toast.success("Pembayaran ditandai sudah direfund", { description: `${item.name} · ${formatRupiah(item.amount)}` });
-      setRefunding(false);
-      setRefundId(undefined);
-    }, 700);
-  };
+  const pageHeld = items.reduce((sum, i) => sum + i.amount, 0);
 
   const columns: DataTableColumn<UnappliedItem>[] = [
     {
@@ -111,7 +83,7 @@ const BelumTeralokasi = () => {
               className="rounded-md"
               disabled={!r.canAllocate}
               aria-describedby={`why-${r.id}`}
-              onClick={() => allocate(r)}
+              onClick={notYet}
             >
               Alokasikan
             </Button>
@@ -149,57 +121,81 @@ const BelumTeralokasi = () => {
               label: "Perlu tindakan",
               count: (
                 <span className="ml-1 rounded-full bg-warning px-[7px] py-px text-xs text-warning-foreground">
-                  {items.length}
+                  {total}
                 </span>
               ),
             },
-            { value: "history", label: "Riwayat", count: HISTORY_BASE + resolvedExtra },
+            { value: "history", label: "Riwayat" },
           ]}
         />
         <span className="text-[13px] text-muted-foreground">
-          Pembayaran Midtrans yang settle tetapi ditolak alokasi otomatis. Total{" "}
-          <strong className="text-foreground">{formatRupiah(totalHeld)}</strong>
+          Pembayaran Midtrans yang settle tetapi ditolak alokasi otomatis.
+          {items.length > 0 && (
+            <>
+              {" "}
+              Total di halaman ini <strong className="text-foreground">{formatRupiah(pageHeld)}</strong>
+            </>
+          )}
         </span>
       </div>
 
       {tab === "open" ? (
-        <>
-          <div className="flex flex-wrap items-start gap-5">
-            <Card role="region" aria-label="Antrean pembayaran" className="min-w-0 flex-[2.2_1_620px] overflow-hidden">
-              <DataTable
-                className="rounded-none border-0 shadow-none [&_table]:min-w-[760px] [&_table]:text-[13px] [&_td]:p-3.5 [&_th]:px-3.5 [&_th]:text-xs"
-                columns={columns}
-                rows={items}
-                rowKey={(r) => r.id}
-                selectedKey={refundId}
-                empty={
-                  <EmptyState
-                    icon={Inbox}
-                    title="Antrean kosong"
-                    description="Semua pembayaran sudah dialokasikan atau direfund."
+        <div className="flex flex-wrap items-start gap-5">
+          <Card role="region" aria-label="Antrean pembayaran" className="min-w-0 flex-[2.2_1_620px] overflow-hidden">
+            {paymentsQuery.isError ? (
+              <ErrorState
+                title="Gagal memuat antrean"
+                description={paymentsQuery.error.message}
+                onRetry={() => void paymentsQuery.refetch()}
+              />
+            ) : (
+              <>
+                <DataTable
+                  className="rounded-none border-0 shadow-none [&_table]:min-w-[760px] [&_table]:text-[13px] [&_td]:p-3.5 [&_th]:px-3.5 [&_th]:text-xs"
+                  columns={columns}
+                  rows={items}
+                  rowKey={(r) => r.id}
+                  loading={paymentsQuery.isPending}
+                  selectedKey={refundId}
+                  empty={
+                    <EmptyState
+                      icon={Inbox}
+                      title="Antrean kosong"
+                      description="Semua pembayaran sudah dialokasikan atau direfund."
+                    />
+                  }
+                />
+                {total > PAGE_SIZE && (
+                  <Pagination
+                    className="border-t px-[18px] py-3.5"
+                    page={page}
+                    pageSize={PAGE_SIZE}
+                    total={total}
+                    onPageChange={setPage}
+                    unit="pembayaran"
                   />
-                }
-              />
-            </Card>
-            {refundItem && (
-              <RefundPanel
-                key={refundItem.id}
-                item={refundItem}
-                loading={refunding}
-                onClose={() => setRefundId(undefined)}
-                onSubmit={(values) => submitRefund(refundItem, values)}
-              />
+                )}
+              </>
             )}
-          </div>
-          <DoneList
-            title="Baru diselesaikan"
-            items={done.slice(0, 4)}
-            linkLabel="Lihat semua riwayat"
-            onLinkClick={() => setTab("history")}
-          />
-        </>
+          </Card>
+          {refundItem && (
+            <RefundPanel
+              key={refundItem.id}
+              item={refundItem}
+              onClose={() => setRefundId(undefined)}
+              onSubmit={notYet}
+            />
+          )}
+        </div>
       ) : (
-        <DoneList title="Riwayat" items={done} />
+        // TODO(api): belum ada endpoint riwayat pembayaran yang sudah dialokasikan/direfund
+        <Card>
+          <EmptyState
+            icon={History}
+            title="Riwayat belum tersedia"
+            description="Endpoint riwayat alokasi dan refund belum ada di chakra-be."
+          />
+        </Card>
       )}
     </AdminLayout>
   );

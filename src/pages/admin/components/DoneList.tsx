@@ -1,6 +1,14 @@
 import Pill from "@/components/ui/Pill";
 import { Card } from "@/components/ui/card";
-import type { DoneItem } from "@/pages/admin/mockData";
+
+export type DoneItem = {
+  id: string;
+  name: string;
+  amount: string;
+  kind: "allocated" | "refunded";
+  detail: string;
+  meta: string;
+};
 
 type propsDoneList = {
   title: string;
